@@ -1,0 +1,61 @@
+name: Cloud Android Build
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android packages
+        run: |
+          yes | sdkmanager --licenses > /dev/null
+          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.9
+
+      - name: Build APK in cloud
+        run: gradle :app:assembleDebug --no-daemon --stacktrace
+
+      - name: Verify APK signature
+        run: "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Prepare download file
+        run: cp app/build/outputs/apk/debug/app-debug.apk TableAR.apk
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: TableAR-APK
+          path: TableAR.apk
+          if-no-files-found: error
+
+      - name: Publish APK release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view v1.0.0 > /dev/null 2>&1; then
+            gh release upload v1.0.0 TableAR.apk --clobber
+          else
+            gh release create v1.0.0 TableAR.apk \
+              --title "桌面 AR 1.0.0" \
+              --notes "ARCore 安卓应用：自动放置立方体，点击桌面放置圆球。"
+          fi
