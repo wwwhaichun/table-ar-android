@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">桌面 AR</string>
+    <string name="title">桌面 AR</string>
+    <string name="scanning">正在识别桌面，请缓慢移动手机</string>
+    <string name="instructions">将画面中心对准桌面以放置立方体，之后点击桌面放置圆球。</string>
+    <string name="cube_placed">立方体已放置，点击桌面可放置圆球</string>
+    <string name="sphere_placed">圆球已放置，可以继续点击桌面</string>
+    <string name="render_error">3D 模型初始化失败，请重新打开应用</string>
+</resources>
